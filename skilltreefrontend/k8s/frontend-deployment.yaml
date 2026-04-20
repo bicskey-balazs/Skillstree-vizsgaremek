@@ -1,0 +1,67 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vizsgaremek-skillstree-frontend
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vizsgaremek-skillstree-frontend
+  template:
+    metadata:
+      labels:
+        app: vizsgaremek-skillstree-frontend
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull-secret 
+      containers:
+        - name: nextjs-frontend
+          image: ghcr.io/anda-kristof/vizsgaremek-skillstree-frontend:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 3000
+          env:
+            - name: NEXT_PUBLIC_API_URL
+              value: "http://skillstree-vizsgaremek-backend.jcloud.jedlik.cloud/api"
+            - name: LARAVEL_API_URL
+              value: "http://skillstree-vizsgaremek-backend.jcloud.jedlik.cloud/api"
+            - name: NEXT_PUBLIC_S3_BASE_URL
+              value: "https://vizsgaremek-pfp.s3.eu-north-1.amazonaws.com"
+            - name: SESSION_PWD
+              valueFrom:
+                secretKeyRef:
+                  name: frontend-secrets
+                  key: SESSION_PWD
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vizsgaremek-skillstree-frontend-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: vizsgaremek-skillstree-frontend
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 3000
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: frontend-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/proxy-body-size: "50m"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: skillstree-vizsgaremek-frontend.jcloud.jedlik.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vizsgaremek-skillstree-frontend-svc
+                port:
+                  number: 80
