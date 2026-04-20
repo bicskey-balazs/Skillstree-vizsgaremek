@@ -1,0 +1,52 @@
+POST http://127.0.0.1:9998/api/register
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "igjwpo2",
+    "email": "f@d.h",
+    "password": "NagyonTitkos",
+    "isadmin": true,
+    "coursecreatenumber": 0
+}
+
+#############################################
+
+GET http://127.0.0.1:9998/docs/api.json
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 1|v21pcjwlWFGY2uQH987N7Cl7edJkBfMVoFwXgvOs2d59696a
+
+#############################################
+
+POST http://127.0.0.1:9998/api/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "email": "f@d.h",
+    "password": "NagyonTitkos"
+}
+
+###############################################
+
+POST http://127.0.0.1:9998/api/logout
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 2|bdkwo6uYp8RtscQ8DQkrro34BIkVyCHRsHN8N7Bw95f2a9fb
+
+########################################
+
+GET http://127.0.0.1:9998/api/courses
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 1|v21pcjwlWFGY2uQH987N7Cl7edJkBfMVoFwXgvOs2d59696a
+
+#############################################
+
+GET http://127.0.0.1:9998/api/users
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 1|yaRZOGVCv1lcFvDLI85khP36XpHwG5E0OZaT6V3V7fa4490a
+
+#############################################

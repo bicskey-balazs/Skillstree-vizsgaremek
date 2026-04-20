@@ -1,0 +1,238 @@
+@TOKEN = 2|YoBPWjNrTe1yfUBVUZNYu3t3Ubd1PTrNeZIxbasaae4e3b9d
+
+POST http://127.0.0.1:8000/api/register
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "admin",
+    "email": "ad@l.in",
+    "password": "admin",
+    "isadmin": true,
+    "coursecreatenumber": 0
+}
+
+#############################################
+
+GET http://127.0.0.1:8000/api/lessons/
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+#############################################
+
+POST http://127.0.0.1:8000/api/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "email": "us@e.r",
+    "password": "useruser"
+}
+
+###############################################
+
+POST http://127.0.0.1:8000/api/logout
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 2|bdkwo6uYp8RtscQ8DQkrro34BIkVyCHRsHN8N7Bw95f2a9fb
+
+##################################################
+
+POST http://127.0.0.1:8000/api/categories
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 5|W2FQtMWSBhoWgXuRRH858QYZO22zkqJhBWEdY5Qwd2c3faef
+
+{
+    "name": "sliefjflijwes"
+}
+
+####################################################
+
+PATCH http://127.0.0.1:8000/api/categories/4
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 2|uPI1bKtBk63PeRnojI6tk2PvsmQYZeIJ6hFHiPkJ001a4320
+
+{
+    "name": "HEL++-"
+}
+
+#############################################
+
+DELETE http://127.0.0.1:8000/api/categories/1
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 4|nxxgUXla1BMLmJ0a7YXYS0BYVI8C7EoENEybn3cAe8c571e9
+
+###############################################
+
+GET http://127.0.0.1:8000/api/courses/search/provident/provident
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+#############################################
+
+POST http://127.0.0.1:8000/api/lesson_resources
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+{
+    "id": 1,
+    "lesson_id": 2,
+    "format_type": "Rerum et.",
+    "resource_url": "Aut voluptas sunt exercitationem adipisci adipisci delectus. Est quisquam expedita quaerat sit quis odit iure. Veniam iure nemo recusandae cumque. Neque error molestiae est neque. Labore veniam doloremque nisi occaecati et repellat quis nam. Dolore vero est esse molestiae perspiciatis est. Est debitis sit cumque. Eum qui atque quia. Totam voluptatum provident omnis consequatur adipisci ullam aperiam.",
+    "created_at": "2026-04-19T15:29:20.000000Z",
+    "updated_at": "2026-04-19T15:29:20.000000Z"
+}
+
+#########################################
+
+PATCH http://127.0.0.1:8000/api/users/1
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 2|wE5Gd2GXpZD7AjHlYsLFMVHkYNscQshOavqO12tea4b16fc2
+
+{
+    "email": "a@b.sdfgh"
+}
+
+#############################
+
+GET http://127.0.0.1:8000/api/lesson_resources
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+#############################
+
+GET http://127.0.0.1:8000/api/courses/7/users
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+#############################
+
+GET http://127.0.0.1:8000/api/transactions
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+#############################
+
+GET http://127.0.0.1:8000/api/users/28/in_courses
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+#############################
+
+GET http://127.0.0.1:8000/api/text_channels/3/messages/0
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+
+###############################
+
+POST http://127.0.0.1:8000/api/lessons
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+{
+    "index": 913930,
+    "subcourse_id": 1,
+    "name": "LESSON1",
+    "description": "DESC1",
+    "xp": 5678
+}
+
+####################################################
+
+GET http://127.0.0.1:8000/api/courses/1/text_channels
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+
+###############################
+
+GET http://127.0.0.1:8000/api/courses/1/subcourses
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+
+############################### subcourses/{id}/lessons
+
+GET http://127.0.0.1:8000/api/subcourses/1/lessons
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+############################### 
+
+GET http://127.0.0.1:8000/api/messages/1/sender
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+#####################################
+
+POST http://127.0.0.1:8000/api/users
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+{
+    "name": "adfin",
+    "email": "ad@asdfghj.in",
+    "profile_picture": "default.png",
+    "password": "adfin",
+    "isadmin": true,
+    "coursecreatenumber": 0
+}
+
+#############################################
+
+GET http://127.0.0.1:8000/api/subcourses
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+######################################
+
+PATCH http://127.0.0.1:8000/api/users/35
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+{
+    "name": "HEL++-",
+    "password": "pwd"
+}
+
+######################################
+
+DELETE  http://127.0.0.1:8000/api/user_course_profiles/5/5
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+{
+    "name": "HEL++-",
+    "password": "pwd"
+}
+
+#############################################
+
+GET http://127.0.0.1:8000/api/lessons/1/lesson_resources
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+######################################

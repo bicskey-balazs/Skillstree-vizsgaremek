@@ -1,0 +1,524 @@
+Tartalomjegyzék
+1. Backend	1
+1.1. Funkció lista	1
+1.2. Elérési utak	2
+1.2.1. Elérési utak: /api/courses/{id}	2
+1.2.2. Elérési utak: /api/users/{id}	2
+1.2.3. Elérési utak: /api/courses	3
+1.2.4. Elérési utak: /api/login	4
+1.2.5. Elérési utak: /api/register	4
+1.2.6. Elérési utak: /api/logout	5
+1.2.7. Elérési utak: /api/lessons	5
+1.2.8. Elérési utak: /api/multichoice_questions/{id}	6
+1.2.9. Hibakezelés	6
+1.2.10 Autentikáció	6
+1.2.10.1 Védett utak	6
+1.2.11. Authorizáció	7
+1.3. Modell osztályok	7
+1.3.1.: Egy szabványos modell	7
+1.3.2.: UserModel.php	7
+1.4.: Adatbázis létrehozás és módosítás: migrációk	8
+1.4.1.: Táblalétrehozó migráció	8
+1.5. Adatbázis biztonságos elérése	9
+1.6. Kontroller osztály	9
+1.6.1. Egy szabványos kontroller	9
+1.7. Adatok validálása	10
+1.7.1. Egy szabványos request	10
+1.8. Minta adatok generálása	11
+1.8.1. Egy szabványos factory	11
+1.8.2. DatabaseSeeder.php	11
+       1. Backend
+
+Az alkalmazás backend-je a Laravel PHP alapú keretrendszer, jelenlegi(2026-03-05) legújabb, 12-es verziójában készült.
+Egy modern backend követelményeit a legtöbb esetben a Laravel-be beépített funkciók szolgálják ki.
+Ezekre, a funkciók kifejtésénél bővebben kitérünk.
+
+           1.1. Funkció lista
+
+- Modellosztályok: Laravel Eloquent model
+- Kontrollerosztályok: Laravel Controller
+- Adatok validálása: Laravel Request
+- Hamis teszt adatok létrehozása: FakerPHP/Laravel Seeder
+- Online dokumentácíó: Dedoc Scramble
+
+
+           1.2. Elérési utak
+A backend 100-nál is több elérési úttal rendelkezik, ezért ebben a dokumentációban csak néhány fontosabb elérési utat emelünk ki.
+Az elérési utakat az api.php definiálja, a beépített Route::apiResource() metódus segítségével, ami a CRUD műveletek elérési útjait automatikusan létrehozza.
+Az összes elérési út online dokumentációja több URL-en is elérhető, a futtatási módnak megfelelően.
+http://127.0.0.1:8000/docs/api/ -> Lokális futtatás
+http://127.0.0.1:9998/docs/api/ -> Docker konténeres futtatás
+https://skillstree-vizsgaremek-backend.jcloud.jedlik.cloud/docs/api  -> Távoli elérés 
+
+               1.2.1. Elérési utak: /api/courses/{id}
+Az elérési út lekérdezi a paraméterben megkapott „id” azonosítóval rendelkező kurzus összes adatát.
+	 - Metódus: GET
+	- Válasz: az {id} paraméterben megadott id-val rendelkező kurzus összes adata
+	- Státuszkódok: - 200 -> lekérés sikeres
+		- 401 -> jogosultság nincs
+		- 404 -> nem található ezzel az id-val kurzus
+	- Válasz minta: 
+	{ 
+		"id": 1,
+		"course_name": "At ad provident quae tempore quo.",
+		"created_at": "2026-03-02 19:37:01",
+		"updated_at": "2026-03-02 19:37:01",
+		"category_id": 1,
+		"owner_id": 1,
+		"max_level": 50938,
+		"membercount": 21893,
+		"price": 4909,
+		"primary_color": "#000000",
+		"secondary_color": "#000000",
+		"description": "Sed id molestias.",
+		"preview_video_url": "Sit porro aspernatur aut.",
+		"course_logo": "Exercitationem aut qui dolorem. ",
+		"banner_img": "A adipisci alias minima dolorem. ",
+		"design_img": "Incidunt vitae earum inventore eos.",
+		"side_img": "Quaerat suscipit molestiae aspernatur natus ut maiores.",
+		"pay_interval": "Corrupti eum."
+	}
+
+               1.2.2. Elérési utak: /api/users/{id}
+Az elérési út lekérdezi a paraméterben megkapott „id” azonosítóval rendelkező felhasználó összes adatát.
+	- Metódus: GET
+	- Válasz: az {id} paraméterben megadott id-val rendelkező felhasználó összes adata
+	- Státuszkódok: - 200 -> lekérés sikeres
+		- 401 -> jogosultság nincs
+		- 404 -> nem található ezzel az id-val felhasználó
+	- Válasz minta:
+	{
+		"id": 1,
+		"name": "igjwpo2",
+		"email": "f@d.h",
+		"email_verified_at": null,
+		"password": "$2y$12$fasdfghjkrtzuioxcvbnm",
+		"remember_token": null,
+		"created_at": "2026-03-05 09:37:16",
+		"updated_at": "2026-03-05 09:37:16",
+		"profile_picture": "asdlkjlakdjslks",
+		"isadmin": true,
+		"coursecreatenumber": 0
+	}
+
+               1.2.3. Elérési utak: /api/courses
+Az elérési út lekérdezi a paraméterben megkapott „id” azonosítóval rendelkező kurzus összes adatát.
+	- Metódus: POST
+	- Request minta:
+	{
+		"id": 0,
+		"course_name": "string",
+		"created_at": "2019-08-24T14:15:22Z",
+		"updated_at": "2019-08-24T14:15:22Z",
+		"category_id": 0,
+		"owner_id": 0,
+		"max_level": 0,
+		"membercount": 0,
+		"price": "string",
+		"primary_color": "string",
+		"secondary_color": "string",
+		"description": "string",
+		"preview_video_url": "string",
+		"course_logo": "string",
+		"banner_img": "string",
+		"design_img": "string",
+		"side_img": "string",
+		"pay_interval": "string"
+	}
+
+	- Válasz: az új kurzus adatai
+	- Státuszkódok: - 200 -> sikeres
+		- 401 -> jogosultság nincs
+		- 422 → Hibás request
+	- Válasz minta:
+	{
+		"id": 0,
+		"course_name": "string",
+		"created_at": "2019-08-24T14:15:22Z",
+		"updated_at": "2019-08-24T14:15:22Z",
+		"category_id": 0,
+		"owner_id": 0,
+		"max_level": 0,
+		"membercount": 0,
+		"price": "string",
+		"primary_color": "string",
+		"secondary_color": "string",
+		"description": "string",
+		"preview_video_url": "string",
+		"course_logo": "string",
+		"banner_img": "string",
+		"design_img": "string",
+		"side_img": "string",
+		"pay_interval": "string"
+	}
+
+               1.2.4. Elérési utak: /api/login
+Az elérési út a request adatok alapján bejelentkeztet egy már létező felhasználót.
+	- Metódus: POST
+	- Request minta:
+	{
+		"profile_picture": "string",
+		"password": "string",
+		"email": "user@example.com",
+		"name": "string",
+		"isadmin": true,
+		"coursecreatenumber": 0
+	}
+	- Válasz: a felhasználó adatai + új token / vagy hibaüzenet
+	- Státuszkódok: - 200 -> sikeres
+		- 401 -> jogosultság nincs
+		- 422 -> a request-body adatai helytelenek
+		- Válasz minta:
+	{
+		{
+			"user": {
+			"id": 0,
+			"name": "string",
+			"email": "string",
+			"email_verified_at": "2019-08-24T14:15:22Z",
+			"created_at": "2019-08-24T14:15:22Z",
+			"updated_at": "2019-08-24T14:15:22Z",
+			"profile_picture": "string",
+			"isadmin": "string",
+			"coursecreatenumber": 0
+		},
+		"token": "string"
+	}
+	- Egyéb: A token-t a Laravel automatikusan generálja
+
+               1.2.5. Elérési utak: /api/register
+
+Az elérési út a request adatok alapján létrehoz egy új felhasználót, majd bejelentkezteti(tokent generál).
+- Metódus: POST
+ - Request minta:
+
+	{
+		"profile_picture": "string",
+		"password": "string",
+		"email": "user@example.com",
+		"name": "string",
+		"isadmin": true,
+		"coursecreatenumber": 0
+	}
+	- Válasz: az új felhasználó adatai + token
+	- Státuszkódok: - 200 -> sikeres
+		- 422 -> a request-body adatai helytelenek
+	- Válasz minta:
+	{
+		"user": {
+			"id": 0,
+			"name": "string",
+			"email": "string",
+			"email_verified_at": "2019-08-24T14:15:22Z",
+			"created_at": "2019-08-24T14:15:22Z",
+			"updated_at": "2019-08-24T14:15:22Z",
+			"profile_picture": "string",
+			"isadmin": "string",
+			"coursecreatenumber": 0
+		},
+		"token": "string"
+	}
+	- Egyéb: A token-t a Laravel automatikusan generálja
+
+               1.2.6. Elérési utak: /api/logout
+Az elérési út kijelentkeztett egy bejelentkezett felhasználót.
+	- Metódus: POST
+	- Request minta: üres request
+	- Válasz: sikeres kijelentkezés / autentikációs hiba
+	- Státuszkódok: - 200 -> sikeres
+		- 401 -> autentikációs hiba
+	- Válasz minta:
+	{
+		"message": "Successfully logged out and token has been deleted."
+	}
+
+               1.2.7. Elérési utak: /api/lessons
+Az elérési út egy új leckét hoz létre a request adatai alapján.
+	- Metódus: POST
+	- Válasz: az új lecke adatai / autentikációs hiba / request hiba
+	- Request minta: az id kivételével megegyezik a válasszal.
+	- Státuszkódok: - 200 -> sikeres
+		- 401 -> autentikációs hiba
+		- 422 -> request body hiba
+- Válasz minta:
+
+
+	{
+		"id": 0,
+		"index": 0,
+		"subcourse_id": 0,
+		"name": "string",
+		"description": "string",
+		"xp": 0,
+		"created_at": "2019-08-24T14:15:22Z",
+		"updated_at": "2019-08-24T14:15:22Z"
+	}
+
+               1.2.8. Elérési utak: /api/multichoice_questions/{id}
+Az elérési út lekérdezi a paraméterben megkapott „id” azonosítóval rendelkező felelet-választós kérdés összes adatát.
+	- Metódus: GET
+	- Válasz: Az id azonosítójú kérdés adatai / request hiba
+	- Státuszkódok: - 200 -> sikeres
+		- 422 -> request body hiba
+	- Válasz minta:
+	{
+		"id": 0,
+		"question": "string",
+		"correct_answer": "string",
+		"quiz_id": 0,
+		"explanation": "string",
+		"created_at": "2019-08-24T14:15:22Z",
+		"updated_at": "2019-08-24T14:15:22Z"
+	}
+
+
+               1.2.9. Hibakezelés
+A HTTP request hibákat a Laravel beépített request-rendszere kezeli,
+ebből adódóan az összes hiba formátuma a következő:
+	{
+		"message": "string",
+			"errors": {
+			"property1": [
+				"string"
+			],
+			"property2": [
+				"string"
+			]
+		}
+	}
+
+               1.2.10 Autentikáció
+                   1.2.10.1 Védett utak
+A legtöbb elérési utat Laravel api-token védi.
+Tokent a fentebb tárgyalt /api/login és a /api/register szolgál ki.
+Egy token formája a következő:
+<szám>|<véletlenszerű karaktersor>
+pl: 1|DJUV1df7rdcI3OXMMgbmPYWOOeN0lYaCjiFllfQGa444b793
+
+
+
+               1.2.11. Authorizáció
+...
+
+
+           1.3. Modell osztályok
+A Laravel Eloquent Model funkcióinak köszönhetően a modell osztály nem egy klasszikus modell osztály.
+Hiszen az Eloquent Model amennyiben ismeri az adatbázis táblát, automatikusan felveszi annak mezőit.
+Mivel a Laravel beépített users táblájának kiegészített verzióját használjuk, az UserModel speciális kialakítású.
+Ezért csak egy szabványos modell, és a UserModel lesz részletesebben ismertetve.
+
+               1.3.1.: Egy szabványos modell
+class TransactionModel extends Model
+{
+    /** @use HasFactory<\Database\Factories\TransactionModelFactory> */
+    use HasFactory;
+
+    protected $guarded = ["id"];
+
+    protected $table = "transactions";
+}
+
+Az use HasFactory segítségével a modell tudja használni a hozzárendelt factory-t.
+A Laravel elnevezés alapján automatikusan megkeresi a factory-t és használhatóvá teszi.
+A $guarded mező segítségével a Mass-Assignment műveletektől védett mezőket lehet definiálni.
+A $table pedig a modellhez rendelt adatbázis táblát tartalmazza.
+
+               1.3.2.: UserModel.php
+    /** @use HasFactory<\Database\Factories\UserModelFactory> */
+    use HasFactory, Notifiable, HasApiTokens;
+
+    protected $guarded = ["id"];
+
+    protected $table = "users";
+
+    /**
+     * The attributes that should be hidden for serialization.
+     *
+     * @var list<string>
+     */
+    protected $hidden = [
+        'password',
+        'remember_token',
+    ];
+
+    /**
+     * Get the attributes that should be cast.
+     *
+     * @return array<string, string>
+     */
+    protected function casts(): array
+    {
+        return [
+            'email_verified_at' => 'datetime',
+            'password' => 'hashed',
+        ];
+    }
+
+A szabványos modell funkcióit kiegészíti a casts metódus, ami automatikusan konvertálja a kiválasztott mezők típusát a return blokkban megadottra.
+
+           1.4.: Adatbázis létrehozás és módosítás: migrációk
+
+Bár az Adatbázis létrehozó SQL fájl elérhető a database/SQL/DBPGSqlDump.sql fájlban, az adatbázis létrehozásához a Laravel migráció implementációját alkalmaztuk, a következő okokból:
+- Könnyebb hibakezelés
+- Integráció a Laravel környezetbe és a verziókezelésbe
+- Az adatbázis alaphelyzetbe állítható 1 paranccsal
+- Automatikus adatgenerálás lehetősége
+
+A migráció struktúra az SQL fájl felépítése alapján készült:
+- 1-1 migráció a táblák létrehozására
+- 1 migráció az indexek hozzáadására
+- 1 migráció az idegen kulcsok létrehozására
+
+Mivel a migrációk felépítése hasonló, ezért csak egy példát mutatunk be.
+
+               1.4.1.: Táblalétrehozó migráció
+
+use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+
+return new class extends Migration
+{
+    /**
+     * Run the migrations.
+     */
+    public function up(): void
+    {
+        Schema::create('video_lessons', function (Blueprint $table) {
+            $table→id();
+            $table->integer("lesson_id",false,true);
+            $table→string("video_url",512);
+            $table→timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('video_lessons');
+    }
+};
+
+A Laravel beépített Schema osztályából kiindulva, a $table változó különböző metódusaival létrehoztuk a mezőket.
+Néhány ezekből, az összes megtalálható a https://laravel.com/docs/12.x/migrations#available-column-types oldalon
+$table->id(): Létrehoz egy NOT NULL, AUTOINCREMENT, BIGINT mezőt id néven
+$table->integer(<NAME>): Létrehoz egy szám mezőt NAME névvel
+$table->string(<NAME>,<LENGTH>): Létrehoz egy LENGTH hosszú VARCHAR-t NAME néven
+
+           1.5. Adatbázis biztonságos elérése
+Az adatbázis eléréshez, az ipari szabvány .env fájlt használtuk, ezzel rejtve el a titkos adatokat a nagyvilág elől.
+A Laravel beépített $_ENV szuperglobális változóját kihasználva, globálisan használt, de kevésbé titkos adatokkal is kibővítettük az .env fájlt.
+Ezek megtalálhatóak a .env.example fájlban.
+
+           1.6. Kontroller osztály
+Hasonlóan a modell osztályokhoz, a Laravel kontroller osztályai sok beépített funkcióval rendelkeznek, ami rövidíti és sablonosítja a kódot.
+Ezért csak egy szabványos kontrollert ismertetünk.
+
+               1.6.1. Egy szabványos kontroller
+(A könnyebb olvasás érdekében csak a metódusok az osztályból)
+    public function index()
+    {
+        return CourseModel::all();
+    }
+
+    public function store(StoreCourseModelRequest $request)
+    {
+        $data = CourseModel::create($request->validated());
+        return $data;
+    }
+
+    public function show($id)
+    {
+        $Target = DB::table("courses")->where("id", "=", $id)->get();
+        if ($Target->isEmpty()) {
+            return response(["message" => "Target not found"],404);
+        }
+        return $Target;
+    }
+
+    public function update(UpdateCourseModelRequest $request, $id)
+    {
+        DB::table("courses")->where("id", "=", $id)->update($request->validated());
+        $Updated = $this->show($id);
+        return $Updated;
+
+    }
+
+    public function destroy($id)
+    {
+        $Result = DB::table("courses")->where("id", "=", $id)→delete();
+        if ($Result == 0) {
+            return response(["message" => "Target for Deletion not found"],404);
+        }
+        return response()→noContent();
+    }
+ 
+Magyarázat:
+- az index metódus visszaadja az összes adatot, a Model beépített statikus all() metódusával
+- a store metódus a request-ből érkező, validált adatot menti el az adatbázisba, vagy 422-es státuszkóddal hibát dob
+- a show metódus megkeresi a kért elemet id alapján, ha nem található, 404-es hibával tér vissza, ellenkező esetben a talált adattal
+- az update metódus megkeresi a kért elemet, majd módosítja a validált request adatok alapján
+- a destroy metódus megkeresi a kért elemet, majd törli ha létezik, vagy 404-es hibával tér vissza
+
+           1.7. Adatok validálása
+Az adatokat a Laravel beépített request-ei validálják, így a kontrollerhez és a modellhez hasonlóan csak 1-et mutatunk be.
+Külön request-eket hoztunk létre a POST és a PUT/PATCH HTTP metódusokhoz.
+
+               1.7.1. Egy szabványos request
+(A könnyebb olvasás érdekében csak a metódusok az osztályból)
+public function authorize(): bool    {
+        return true;
+    }
+
+    public function rules(): array
+    {
+        return [
+            "quiz_id" => "required|integer|numeric|exists:quizes,id",
+            "user_course_profile_id" => "required|integer|numeric|exists:user_course_profiles,id",
+            "correct_answer" => "required|string|max:4",
+            "explanation" => "required|string|max:512"
+        ];
+    }
+
+A rules metódusban találhatóak meg a mezők és szabályaik.
+A szabályok teljes listája elérhető a https://laravel.com/docs/12.x/validation#available-validation-rules oldalon, csak néhány általunk gyakran használtat emelünk ki.
+required: a mezőnek benne kell lennie a request body-ban
+numeric: a mező(ha létezik) szám típusú
+exists:<TABLE>,<CNAME>: a TABLE tábla CNAME mezőjében létezik a megadott érték
+string: a mező(ha létezik) szöveg típusú
+max:<AMNT>: a mező maximum AMNT karakter hosszú ha szöveg, vagy AMNT számjegyű ha szám 
+
+           1.8. Minta adatok generálása
+A minta adatokat a php artisan migrate:fresh --seed paranccsal lehet generálni.
+A fenti parancs alaphelyzetbe állítja az adatbázist, ezért csak tesztelésnél érdemes használni.
+Az adatmennyiség szabályozására van lehetőség, a .env-ben megtalálható FACTORY_ITEM_DB értékkel.
+Egy tábla mintaadatokkal való feltöltésének folyamata a következő, és minden táblánál megegyezik, ezért ismételten csak egy kerül bemutatásra.
+Factory létrehozása -> Seederben meghívás -> parancs futtatása
+
+               1.8.1. Egy szabványos factory
+(A könnyebb olvasás érdekében csak a metódusok az osztályból)
+    public function definition(): array
+    {
+        return [
+            "course_id" => fake()->numberBetween(1,$_ENV["FACTORY_ITEM_DB"]),
+            "format_type" => fake()→text(16),
+            "resource_url" => fake()->text(512),
+        ];
+    }
+
+A szintaxis a migrációk szintaxisára hasonlít, az összes metódusa a fake()-nek elérhető a https://fakerphp.org dokumentációjában.
+Néhányat ennek ellenére kiemelünk:
+text(<LEN>): LEN hosszúságú szöveg
+numberBetween(<MIN>,<MAX>): MIN és MAX közötti szám
+boolean(): logikai érték
+
+
+
+               1.8.2. DatabaseSeeder.php
+
+A seeder run metódusa a következő sorokat tartalmazza
+    CourseResourceModel::factory($_ENV["FACTORY_ITEM_DB"])->create();
+A parancs futtatásakor sorban lefutnak a factory-k.
+A sorrend fontos, az idegen kulcsok miatt.
