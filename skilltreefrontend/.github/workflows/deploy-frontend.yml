@@ -1,0 +1,64 @@
+name: Deploy Next.js Frontend to Jedlik Cloud
+
+on:
+  push:
+    branches: [deployment]
+  workflow_dispatch: {}
+
+env:
+  K8S_NAMESPACE: skillstree_vizsgaremek
+  REPO_OWNER: ${{ github.repository_owner }}
+
+jobs:
+  build-and-deploy-frontend:
+    name: Build, Push, and Deploy Frontend
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set Image Tag
+        id: vars
+        run: echo "TAG=$(echo ${GITHUB_SHA} | cut -c1-7)" >> $GITHUB_ENV
+
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets._GITHUB_TOKEN }}
+
+      - name: Build and push Next.js App
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ./Dockerfile
+          platforms: linux/amd64
+          push: true
+          no-cache: true
+          tags: |
+            ghcr.io/${{ env.REPO_OWNER }}/vizsgaremek-skillstree-frontend:${{ env.TAG }}
+            ghcr.io/${{ env.REPO_OWNER }}/vizsgaremek-skillstree-frontend:latest
+
+      - name: Install kubectl CLI
+        uses: azure/setup-kubectl@v4
+
+      - name: Decode KUBECONFIG
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBECONFIG }}" | base64 --decode > $HOME/.kube/config
+          chmod 600 $HOME/.kube/config
+
+      - name: Update k8s manifests with new image tag
+        run: |
+          OWNER=$(echo "${{ env.REPO_OWNER }}" | tr '[:upper:]' '[:lower:]')
+          sed -i -E "s|(ghcr.io/${OWNER}/vizsgaremek-skillstree-frontend):[a-zA-Z0-9_.-]+|\1:${{ env.TAG }}|g" k8s/frontend-deployment.yaml
+
+      - name: Deploy Frontend to Kubernetes
+        run: |
+          export KUBECONFIG=$HOME/.kube/config
+          kubectl apply -f k8s/frontend-deployment.yaml

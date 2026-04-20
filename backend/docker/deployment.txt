@@ -1,0 +1,108 @@
+name: Deploy to Jedlik Cloud
+
+on:
+  push:
+    branches: [deployment] # Triggers on push to deployment branch
+  workflow_dispatch: {}
+
+env:
+  # The namespace you use in the Jedlik cluster (change this to yours!)
+  K8S_NAMESPACE: skillstree_vizsgaremek
+  # Lowercase repo owner for Docker registry
+  REPO_OWNER: ${{ github.repository_owner }}
+
+jobs:
+  build-and-deploy:
+    name: Build, Push, and Deploy
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+      packages: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set Image Tag
+        id: vars
+        run: echo "TAG=$(echo ${GITHUB_SHA} | cut -c1-7)" >> $GITHUB_ENV
+
+      # --- 1. BUILD & PUSH TO GHCR ---
+      - name: Log in to GitHub Container Registry
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Build and push Laravel App
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile
+          platforms: linux/amd64
+          push: true
+          tags: |
+            ghcr.io/${{ env.REPO_OWNER }}/vizsgaremek-skillstree-app:${{ env.TAG }}
+            ghcr.io/${{ env.REPO_OWNER }}/vizsgaremek-skillstree-app:latest
+
+      # --- 2. DEPLOY TO KUBERNETES ---
+      - name: Install kubectl CLI
+        uses: azure/setup-kubectl@v4
+
+      - name: Decode KUBECONFIG
+        run: |
+          mkdir -p $HOME/.kube
+          echo "${{ secrets.KUBECONFIG }}" | base64 --decode > $HOME/.kube/config
+          chmod 600 $HOME/.kube/config
+
+      - name: Ensure GHCR pull secret exists in cluster
+        run: |
+          export KUBECONFIG=$HOME/.kube/config
+          # Ensures the cluster has permission to pull your private GHCR image
+          kubectl create secret docker-registry ghcr-pull-secret \
+            --docker-server=ghcr.io \
+            --docker-username="${{ env.REPO_OWNER }}" \
+            --docker-password="${{ secrets.GITHUB_TOKEN }}" \
+            --docker-email=actions@github.com \
+            --dry-run=client -o yaml | kubectl apply -n "$K8S_NAMESPACE" -f -
+
+      - name: Update k8s manifests with new image tag
+        run: |
+          OWNER=$(echo "${{ env.REPO_OWNER }}" | tr '[:upper:]' '[:lower:]')
+          
+          # This finds the image line in your yaml and updates the tag to the current build
+          sed -i -E "s|(ghcr.io/${OWNER}/vizsgaremek-skillstree-app):[a-zA-Z0-9_.-]+|\1:${{ env.TAG }}|g" k8s/app-deployment.yaml
+
+      - name: Create Laravel environment secrets in cluster
+        run: |
+          export KUBECONFIG=$HOME/.kube/config
+          
+          # Creates a secret holding your .env variables for Laravel and Postgres
+          kubectl create secret generic vizsgaremek-skillstree-secrets \
+            --from-literal=DB_PASSWORD="${{ secrets.DB_PASSWORD }}" \
+            --from-literal=APP_KEY="${{ secrets.APP_KEY }}" \
+            --dry-run=client -o yaml | kubectl apply -n "$K8S_NAMESPACE" -f -
+
+      - name: Deploy to Kubernetes
+        run: |
+          export KUBECONFIG=$HOME/.kube/config
+          
+          # Apply your database and app manifests
+          kubectl apply -f k8s/db-deployment.yaml
+          kubectl apply -f k8s/app-deployment.yaml
+          
+          # Wait for the deployments to successfully roll out
+          kubectl rollout status deployment/vizsgaremek-skillstree-db -n "$K8S_NAMESPACE" --timeout=300s
+          kubectl rollout status deployment/vizsgaremek-skillstree-app -n "$K8S_NAMESPACE" --timeout=300s
+-- .env!!! ---
+--- Kell githubba! ---
+For this workflow to succeed, you must go to your GitHub repository settings (Settings > Secrets and variables > Actions) and add the following repository secrets:
+
+KUBECONFIG: The base64-encoded content of your kubeconfig file (which gives you access to the Jedlik cloud).
+
+DB_PASSWORD: Your secure PostgreSQL password (instead of leaving it as postgres in production).
+
+APP_KEY: Your Laravel application key (generated locally via php artisan key:generate)
+
+....

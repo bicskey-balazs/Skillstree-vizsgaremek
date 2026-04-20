@@ -1,0 +1,1338 @@
+@import "tailwindcss";
+
+:root {
+  /* App-level colors (dark = current design) */
+  --app-bg: #022c22; /* tailwind emerald-950 */
+  --app-fg: #ecfdf5; /* tailwind emerald-50 */
+  --ink-on-accent: #0a0f1d;
+
+  /* Epic base gradient stops used in multiple screens */
+  --epic-stop-0: #0b0d13;
+  --epic-stop-1: #10131c;
+  --epic-stop-2: #0a0f1d;
+  --epic-popout-0: #0d0f16;
+  --epic-popout-1: #10131c;
+
+  /* Core surfaces (kept in sync across course+learn pages) */
+  --surface-shell-top: rgb(27 31 38 / 0.78);
+  --surface-shell-bot: rgb(16 19 28 / 0.62);
+  --surface-card-top: rgb(15 18 26 / 0.45);
+  --surface-card-bot: rgb(15 18 26 / 0.25);
+  --surface-link: rgb(15 18 26 / 0.22);
+  --surface-link-hover: rgb(15 18 26 / 0.32);
+  --surface-cta-top: rgb(15 18 26 / 0.55);
+  --surface-cta-bot: rgb(15 18 26 / 0.28);
+
+  --nav-bg: rgb(0 0 0 / 0.30);
+
+
+  /* Theme tuning: dark is default, light gets a boost too */
+  --theme-brightness: 1;
+  --theme-contrast: 1;
+  --theme-saturate: 1;
+}
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  /* Light mode: use an actual inversion of the current (dark) design.
+     This produces a clearly different palette while keeping layout/styles intact. */
+  color-scheme: light;
+
+  /* Disable the "slight boost" tuning for light; inversion handles the look. */
+  --theme-brightness: 1;
+  --theme-contrast: 1;
+  --theme-saturate: 1;
+}
+
+.app-navbar {
+  background: var(--nav-bg) !important;
+}
+
+#app-ui {
+  background: inherit;
+  color: inherit;
+  filter: brightness(var(--theme-brightness)) contrast(var(--theme-contrast))
+    saturate(var(--theme-saturate));
+}
+
+/* Light mode = invert the entire UI (current dark palette → inverted palette). */
+html[data-theme="light"] #app-ui {
+  filter: invert(1);
+}
+
+/* Keep media (photos/videos/canvases) natural under inversion. */
+html[data-theme="light"] #app-ui img,
+html[data-theme="light"] #app-ui video,
+html[data-theme="light"] #app-ui canvas,
+html[data-theme="light"] #app-ui iframe {
+  filter: invert(1);
+}
+
+/* Keep the theme toggle visually consistent with the inverted UI */
+html[data-theme="light"] .theme-toggle-btn {
+  filter: invert(1);
+}
+
+
+
+body {
+  background: var(--app-bg);
+  color: var(--app-fg);
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+.bg-grid-pattern {
+  background-image: 
+    linear-gradient(to right, rgba(255,255,255,0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255,255,255,0.05) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+
+@keyframes float {
+  0% { transform: translate(0, 0); }
+  33% { transform: translate(180px, -180px); }
+  67% { transform: translate(180px, 180px); }
+  100% { transform: translate(0, 0); }
+}
+
+.animate-float {
+  animation: float 10s ease-in-out infinite;
+}
+
+@keyframes cc-glow-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+    filter: blur(18px);
+  }
+  50% {
+    transform: scale(1.02);
+    filter: blur(26px);
+  }
+}
+
+@keyframes cc-shimmer {
+  0% {
+    background-position: 0% 50%;
+  }
+  100% {
+    background-position: 200% 50%;
+  }
+}
+
+@keyframes cc-float {
+  0%,
+  100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -2px, 0);
+  }
+}
+
+.course-card-epic {
+  position: relative;
+  isolation: isolate;
+  will-change: transform, filter;
+  transform: translate3d(0, 0, 0);
+  transition: transform 320ms ease, filter 320ms ease;
+}
+
+.course-card-epic::before {
+  content: "";
+  position: absolute;
+  inset: -18px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  filter: blur(18px);
+  background:
+    radial-gradient(
+      70% 60% at 12% 15%,
+      rgb(var(--cc-primary-rgb, 16 185 129) / 0.28),
+      transparent 62%
+    ),
+    radial-gradient(
+      70% 60% at 88% 12%,
+      rgb(var(--cc-secondary-rgb, 34 197 94) / 0.20),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 70% at 50% 120%,
+      rgb(var(--cc-primary-rgb, 16 185 129) / 0.18),
+      transparent 62%
+    );
+}
+
+.course-card-epic::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgb(var(--cc-primary-rgb, 16 185 129) / 0.08) 14%,
+    transparent 28%,
+    transparent 58%,
+    rgb(var(--cc-secondary-rgb, 34 197 94) / 0.07) 74%,
+    transparent 90%
+  );
+  background-size: 200% 200%;
+}
+
+.course-card-epic:hover {
+  transform: translate3d(0, -6px, 0) perspective(1200px) rotateX(3deg)
+    rotateY(-3deg) scale(1.01);
+}
+
+.course-card-epic:hover::before {
+  opacity: 1;
+  animation: cc-glow-pulse 3.6s ease-in-out infinite;
+}
+
+.course-card-epic:hover::after {
+  opacity: 1;
+  animation: cc-shimmer 2.4s linear infinite;
+}
+
+.course-card-epic:active {
+  transform: translate3d(0, -2px, 0) perspective(1200px) rotateX(1deg)
+    rotateY(-1deg) scale(0.995);
+}
+
+@keyframes ct-banner-shift {
+  0% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+  100% {
+    background-position: 0% 50%;
+  }
+}
+
+@keyframes ct-ornament-spin {
+  0% {
+    transform: rotate(45deg) scale(1);
+  }
+  50% {
+    transform: rotate(225deg) scale(1.08);
+  }
+  100% {
+    transform: rotate(405deg) scale(1);
+  }
+}
+
+@keyframes ct-logo-bob {
+  0% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.06);
+  }
+  50% {
+    transform: translate3d(0, -1px, 0) rotate(-1.5deg) scale(1.07);
+  }
+  100% {
+    transform: translate3d(0, 0, 0) rotate(0deg) scale(1.06);
+  }
+}
+
+.course-tile-epic {
+  position: relative;
+  isolation: isolate;
+  will-change: transform, filter;
+  transform: translate3d(0, 0, 0);
+  transition: transform 360ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    filter 360ms cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.course-tile-epic::before {
+  content: "";
+  position: absolute;
+  inset: -22px;
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  filter: blur(22px);
+  background:
+    radial-gradient(
+      75% 65% at 12% 15%,
+      rgb(var(--cc-primary-rgb, 16 185 129) / 0.34),
+      transparent 62%
+    ),
+    radial-gradient(
+      75% 65% at 90% 18%,
+      rgb(var(--cc-secondary-rgb, 34 197 94) / 0.26),
+      transparent 60%
+    ),
+    radial-gradient(
+      90% 80% at 50% 120%,
+      rgb(var(--cc-primary-rgb, 16 185 129) / 0.22),
+      transparent 62%
+    );
+}
+
+.course-tile-epic::after {
+  content: "";
+  position: absolute;
+  inset: -3px;
+  z-index: 1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 260ms ease;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgb(var(--cc-primary-rgb, 16 185 129) / 0.10) 14%,
+    transparent 28%,
+    transparent 58%,
+    rgb(var(--cc-secondary-rgb, 34 197 94) / 0.09) 74%,
+    transparent 90%
+  );
+  background-size: 240% 240%;
+}
+
+.course-tile-epic:hover {
+  transform: translate3d(0, -10px, 0) perspective(1200px) rotateX(7deg)
+    rotateY(-7deg) scale(1.02);
+  filter: saturate(1.2) contrast(1.06);
+}
+
+.course-tile-epic:hover::before {
+  opacity: 1;
+  animation: cc-glow-pulse 2.6s ease-in-out infinite;
+}
+
+.course-tile-epic:hover::after {
+  opacity: 1;
+  animation: cc-shimmer 1.6s linear infinite;
+}
+
+.course-tile-epic:active {
+  transform: translate3d(0, -5px, 0) perspective(1200px) rotateX(3deg)
+    rotateY(-3deg) scale(0.99);
+}
+
+.course-tile-epic:hover .ct-banner {
+  background-size: 220% 220%;
+  animation: ct-banner-shift 1.8s ease-in-out infinite;
+}
+
+.course-tile-epic:hover .ct-ornament {
+  animation: ct-ornament-spin 1.05s linear infinite;
+}
+
+.course-tile-epic:hover .ct-logo {
+  animation: ct-logo-bob 1.8s ease-in-out infinite;
+  filter: drop-shadow(
+      0 0 22px rgb(var(--cc-primary-rgb, 16 185 129) / 0.38)
+    )
+    drop-shadow(0 0 38px rgb(var(--cc-secondary-rgb, 34 197 94) / 0.18));
+}
+
+.course-tile-epic:hover .ct-glow {
+  animation: cc-glow-pulse 1.9s ease-in-out infinite;
+}
+
+@keyframes ct-action-sweep {
+  0% {
+    transform: translateX(-140%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateX(140%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.course-tile-epic .ct-action {
+  position: relative;
+  overflow: hidden;
+  will-change: transform, box-shadow;
+  transition: transform 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    box-shadow 240ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    border-color 240ms ease;
+}
+
+.course-tile-epic .ct-action::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background: radial-gradient(
+      120% 140% at 20% 10%,
+      rgb(var(--cc-primary-rgb, 16 185 129) / 0.20),
+      transparent 55%
+    ),
+    radial-gradient(
+      120% 140% at 90% 90%,
+      rgb(var(--cc-secondary-rgb, 34 197 94) / 0.16),
+      transparent 55%
+    );
+  mix-blend-mode: screen;
+}
+
+.course-tile-epic .ct-action::after {
+  content: "";
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: -60%;
+  width: 40%;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--cc-primary-rgb, 16 185 129) / 0.16) 30%,
+    rgb(var(--cc-secondary-rgb, 34 197 94) / 0.14) 55%,
+    transparent 100%
+  );
+  filter: blur(0.2px);
+}
+
+.course-tile-epic:hover .ct-action,
+.course-tile-epic:focus-within .ct-action {
+  transform: translate3d(0, -1px, 0);
+  border-color: rgb(var(--cc-primary-rgb, 16 185 129) / 0.35);
+  box-shadow:
+    0 0 0 1px rgb(var(--cc-primary-rgb, 16 185 129) / 0.10),
+    0 14px 40px rgb(var(--cc-primary-rgb, 16 185 129) / 0.12),
+    0 10px 30px rgb(var(--cc-secondary-rgb, 34 197 94) / 0.08);
+}
+
+.course-tile-epic:hover .ct-action::before,
+.course-tile-epic:focus-within .ct-action::before {
+  opacity: 1;
+}
+
+.course-tile-epic:hover .ct-action::after,
+.course-tile-epic:focus-within .ct-action::after {
+  opacity: 1;
+  animation: ct-action-sweep 1.1s linear infinite;
+}
+
+.course-tile-epic .ct-action:active {
+  transform: translate3d(0, 0, 0) scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-tile-epic,
+  .course-tile-epic:hover,
+  .course-tile-epic:active {
+    transition: none;
+    transform: none;
+    filter: none;
+  }
+
+  .course-tile-epic::before,
+  .course-tile-epic::after {
+    animation: none;
+    opacity: 0;
+  }
+
+  .course-tile-epic:hover .ct-banner,
+  .course-tile-epic:hover .ct-ornament,
+  .course-tile-epic:hover .ct-logo,
+  .course-tile-epic:hover .ct-glow {
+    animation: none;
+  }
+
+  .course-tile-epic:hover .ct-action::after,
+  .course-tile-epic:focus-within .ct-action::after {
+    animation: none;
+  }
+}
+
+/* Course chat accents (scoped via --cc-primary-rgb/--cc-secondary-rgb on the chat root) */
+.course-accent-pill {
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.40);
+  background: linear-gradient(
+    120deg,
+    rgb(var(--cc-primary-rgb, 16 185 129) / 0.18),
+    rgb(var(--cc-secondary-rgb, 34 197 94) / 0.14)
+  );
+}
+
+.course-accent-text {
+  color: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.92);
+}
+
+.course-accent-card {
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.30);
+  background: linear-gradient(
+    120deg,
+    rgb(var(--cc-primary-rgb, 16 185 129) / 0.16),
+    rgb(var(--cc-secondary-rgb, 34 197 94) / 0.10)
+  );
+}
+
+.course-accent-card:hover {
+  border-color: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.55);
+  background: linear-gradient(
+    120deg,
+    rgb(var(--cc-primary-rgb, 16 185 129) / 0.20),
+    rgb(var(--cc-secondary-rgb, 34 197 94) / 0.14)
+  );
+}
+
+.course-accent-iconbg {
+  background: rgb(var(--cc-primary-rgb, 16 185 129) / 0.22);
+}
+
+.course-accent-session {
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.30);
+  background: linear-gradient(
+    120deg,
+    rgb(var(--cc-primary-rgb, 16 185 129) / 0.34),
+    rgb(var(--cc-secondary-rgb, 34 197 94) / 0.24)
+  );
+}
+
+.course-accent-dot {
+  background: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.96);
+  box-shadow:
+    0 0 0 2px rgb(30 31 34 / 0.55),
+    0 0 18px rgb(var(--cc-primary-rgb, 16 185 129) / 0.45);
+}
+
+.course-accent-panel {
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.28);
+  background: linear-gradient(
+    120deg,
+    rgb(var(--cc-primary-rgb, 16 185 129) / 0.16),
+    rgb(var(--cc-secondary-rgb, 34 197 94) / 0.10)
+  );
+}
+
+.course-accent-button {
+  background: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.92);
+  color: var(--ink-on-accent);
+}
+
+.course-accent-button:hover {
+  background: rgb(var(--cc-secondary-ink-rgb, 34 197 94) / 0.90);
+}
+
+.course-accent-active {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--cc-primary-rgb, 16 185 129) / 0.26),
+    rgb(255 255 255 / 0.06)
+  );
+  box-shadow: inset 0 0 0 1px rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.26);
+}
+
+.course-accent-avatar {
+  background: rgb(var(--cc-primary-rgb, 16 185 129) / 0.20);
+  color: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.92);
+}
+
+.course-accent-badge {
+  background: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.86);
+  box-shadow:
+    0 0 0 2px rgb(30 31 34 / 0.55),
+    0 10px 26px rgb(var(--cc-primary-rgb, 16 185 129) / 0.22);
+}
+
+/* Course chat background + surfaces (epic, but still contrast-safe) */
+.course-chat-bg {
+  background:
+    radial-gradient(900px 520px at 14% 12%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.24), transparent 60%),
+    radial-gradient(820px 520px at 86% 8%, rgb(var(--cc-secondary-rgb, 34 197 94) / 0.18), transparent 58%),
+    radial-gradient(1100px 720px at 50% 110%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.16), transparent 62%),
+    linear-gradient(180deg, var(--epic-stop-0) 0%, var(--epic-stop-1) 55%, var(--epic-stop-2) 100%);
+}
+
+.course-chat-shell {
+  background:
+    linear-gradient(
+      135deg,
+      rgb(var(--cc-primary-rgb, 16 185 129) / 0.10) 0%,
+      rgb(43 45 49 / 0.92) 35%,
+      rgb(var(--cc-secondary-rgb, 34 197 94) / 0.08) 100%
+    );
+}
+
+.course-chat-sidebar {
+  background:
+    linear-gradient(
+      180deg,
+      rgb(47 49 54 / 0.96) 0%,
+      rgb(47 49 54 / 0.92) 70%,
+      rgb(var(--cc-primary-rgb, 16 185 129) / 0.06) 100%
+    );
+}
+
+.course-chat-main {
+  background:
+    radial-gradient(680px 380px at 30% 14%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.10), transparent 60%),
+    radial-gradient(760px 420px at 86% 22%, rgb(var(--cc-secondary-rgb, 34 197 94) / 0.08), transparent 62%),
+    linear-gradient(180deg, rgb(49 51 56 / 0.96) 0%, rgb(40 42 47 / 0.96) 100%);
+}
+
+.course-chat-members {
+  background:
+    radial-gradient(640px 360px at 30% 10%, rgb(var(--cc-secondary-rgb, 34 197 94) / 0.10), transparent 62%),
+    linear-gradient(180deg, rgb(43 45 49 / 0.96) 0%, rgb(35 37 41 / 0.96) 100%);
+}
+
+.course-chat-card {
+  background:
+    radial-gradient(420px 220px at 18% 30%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.12), transparent 60%),
+    linear-gradient(180deg, var(--surface-card-top) 0%, var(--surface-card-bot) 100%);
+}
+
+.course-chat-composer {
+  background:
+    linear-gradient(90deg,
+      rgb(var(--cc-primary-rgb, 16 185 129) / 0.10) 0%,
+      rgb(56 58 64 / 0.92) 45%,
+      rgb(var(--cc-secondary-rgb, 34 197 94) / 0.08) 100%
+    );
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.20);
+}
+
+.course-chat-popout {
+  background:
+    radial-gradient(520px 280px at 18% 16%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.14), transparent 62%),
+    linear-gradient(180deg, var(--epic-popout-0) 0%, var(--epic-popout-1) 100%);
+}
+
+.course-chat-popout-head {
+  background:
+    linear-gradient(90deg,
+      rgb(var(--cc-primary-rgb, 16 185 129) / 0.16) 0%,
+      rgb(43 45 49 / 0.92) 55%,
+      rgb(var(--cc-secondary-rgb, 34 197 94) / 0.12) 100%
+    );
+}
+
+.course-chat-popout-card {
+  background:
+    linear-gradient(180deg, rgb(43 45 49 / 0.92) 0%, rgb(35 37 41 / 0.92) 100%);
+}
+
+/* Course chat: owner actions (Kick button) */
+.course-chat-kick-btn {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 12px;
+  border-radius: 14px;
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.26);
+  background:
+    radial-gradient(420px 180px at 18% 30%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.14), transparent 60%),
+    radial-gradient(420px 180px at 85% 22%, rgb(var(--cc-secondary-rgb, 34 197 94) / 0.10), transparent 62%),
+    linear-gradient(180deg, rgb(10 12 18 / 0.62) 0%, rgb(10 12 18 / 0.38) 100%);
+  color: rgb(255 255 255 / 0.92);
+  box-shadow:
+    0 14px 28px rgb(0 0 0 / 0.40),
+    inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  transition: transform 200ms ease, border-color 200ms ease, filter 200ms ease;
+}
+
+.course-chat-kick-btn:hover,
+.course-chat-kick-btn:focus-visible {
+  transform: translate3d(0, -1px, 0);
+  border-color: rgb(var(--cc-secondary-ink-rgb, 34 197 94) / 0.52);
+  filter: saturate(1.12) contrast(1.03);
+}
+
+.course-chat-kick-btn:disabled {
+  opacity: 0.65;
+  transform: none;
+  filter: none;
+}
+
+.course-chat-kick-btn__icon {
+  display: grid;
+  place-items: center;
+  height: 40px;
+  width: 40px;
+  border-radius: 13px;
+  background: rgb(var(--cc-primary-rgb, 16 185 129) / 0.16);
+  color: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.95);
+  box-shadow:
+    0 0 0 1px rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.16),
+    0 14px 26px rgb(var(--cc-primary-rgb, 16 185 129) / 0.14);
+}
+
+.course-chat-kick-btn__icon svg {
+  height: 20px;
+  width: 20px;
+}
+
+.course-chat-kick-btn__kicker {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.60);
+}
+
+.course-chat-kick-btn__title {
+  display: block;
+  font-size: 14px;
+  font-weight: 950;
+  letter-spacing: 0.02em;
+}
+
+.course-chat-kick-btn__chev {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  height: 32px;
+  width: 32px;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.10);
+  background: rgb(0 0 0 / 0.16);
+  color: rgb(255 255 255 / 0.80);
+}
+
+.course-chat-kick-btn__chev svg {
+  height: 18px;
+  width: 18px;
+}
+
+.course-chat-divider {
+  border-color: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.18);
+}
+
+/* Fullscreen course chat topbar (epic banner) */
+@keyframes cc-topbar-pan {
+  0% {
+    transform: scale(1.05) translate3d(0, 0, 0);
+    filter: saturate(1.08) contrast(1.04);
+  }
+  50% {
+    transform: scale(1.10) translate3d(10px, -2px, 0);
+    filter: saturate(1.14) contrast(1.06);
+  }
+  100% {
+    transform: scale(1.05) translate3d(0, 0, 0);
+    filter: saturate(1.08) contrast(1.04);
+  }
+}
+
+@keyframes cc-topbar-aurora {
+  0% {
+    transform: translate3d(-8%, 0, 0);
+    opacity: 0.85;
+  }
+  50% {
+    transform: translate3d(8%, 0, 0);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-8%, 0, 0);
+    opacity: 0.85;
+  }
+}
+
+@keyframes cc-topbar-shimmer {
+  0% {
+    transform: translateX(-130%) skewX(-18deg);
+    opacity: 0;
+  }
+  20% {
+    opacity: 0.85;
+  }
+  100% {
+    transform: translateX(130%) skewX(-18deg);
+    opacity: 0;
+  }
+}
+
+.course-chat-topbar {
+  position: relative;
+  isolation: isolate;
+}
+
+.course-chat-topbar::after {
+  content: "";
+  position: absolute;
+  left: 10px;
+  right: 10px;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.35) 18%,
+    rgb(var(--cc-secondary-ink-rgb, 34 197 94) / 0.30) 50%,
+    rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.22) 82%,
+    transparent 100%
+  );
+}
+
+.course-chat-topbar-media {
+  transform-origin: center;
+  transform: none;
+  filter: saturate(1.08) contrast(1.04);
+}
+
+.course-chat-topbar-aurora {
+  pointer-events: none;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(680px 120px at 12% 30%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.42), transparent 65%),
+    radial-gradient(720px 140px at 88% 35%, rgb(var(--cc-secondary-rgb, 34 197 94) / 0.34), transparent 66%),
+    radial-gradient(520px 120px at 42% 0%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.22), transparent 62%);
+  filter: blur(10px) saturate(1.25);
+  opacity: 0.95;
+  will-change: transform, opacity;
+  animation: cc-topbar-aurora 7.5s ease-in-out infinite;
+}
+
+.course-chat-topbar-shimmer {
+  pointer-events: none;
+  opacity: 0;
+}
+
+.course-chat-topbar-shimmer::before {
+  content: "";
+  position: absolute;
+  top: -40%;
+  bottom: -40%;
+  left: -60%;
+  width: 45%;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.12) 35%,
+    rgb(var(--cc-secondary-ink-rgb, 34 197 94) / 0.10) 55%,
+    transparent 100%
+  );
+  filter: blur(0.4px);
+  opacity: 0.0;
+  will-change: transform, opacity;
+  animation: cc-topbar-shimmer 3.4s linear infinite;
+}
+
+.course-chat-topbar-noise {
+  pointer-events: none;
+  opacity: 0.10;
+  mix-blend-mode: overlay;
+  background:
+    repeating-linear-gradient(
+      0deg,
+      rgb(255 255 255 / 0.05) 0px,
+      rgb(255 255 255 / 0.05) 1px,
+      transparent 1px,
+      transparent 3px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgb(0 0 0 / 0.08) 0px,
+      rgb(0 0 0 / 0.08) 1px,
+      transparent 1px,
+      transparent 4px
+    );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-chat-topbar-media,
+  .course-chat-topbar-aurora,
+  .course-chat-topbar-shimmer::before {
+    animation: none;
+  }
+}
+
+/* Learn pages (subtle epic theme; reuses --cc-* vars) */
+.learn-epic-bg {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(900px 520px at 14% 12%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.16), transparent 62%),
+    radial-gradient(820px 520px at 86% 8%, rgb(var(--cc-secondary-rgb, 34 197 94) / 0.12), transparent 60%),
+    radial-gradient(1100px 720px at 50% 110%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.10), transparent 62%),
+    linear-gradient(180deg, var(--epic-stop-0) 0%, var(--epic-stop-1) 55%, var(--epic-stop-2) 100%);
+}
+
+.learn-epic-bg::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.35;
+  mix-blend-mode: screen;
+  background: linear-gradient(
+    120deg,
+    transparent 0%,
+    rgb(var(--cc-primary-rgb, 16 185 129) / 0.10) 18%,
+    transparent 40%,
+    transparent 60%,
+    rgb(var(--cc-secondary-rgb, 34 197 94) / 0.08) 78%,
+    transparent 100%
+  );
+  background-size: 220% 220%;
+}
+
+.learn-shell {
+  position: relative;
+  background:
+    radial-gradient(620px 320px at 18% 18%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.10), transparent 60%),
+    radial-gradient(720px 380px at 86% 18%, rgb(var(--cc-secondary-rgb, 34 197 94) / 0.08), transparent 62%),
+    linear-gradient(180deg, var(--surface-shell-top) 0%, var(--surface-shell-bot) 100%);
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.18);
+  box-shadow:
+    0 24px 55px rgb(0 0 0 / 0.45),
+    inset 0 0 0 1px rgb(255 255 255 / 0.04);
+}
+
+.learn-headerline {
+  height: 1px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.30) 18%,
+    rgb(var(--cc-secondary-ink-rgb, 34 197 94) / 0.22) 50%,
+    rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.18) 82%,
+    transparent 100%
+  );
+  opacity: 0.8;
+}
+
+.learn-pill {
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.26);
+  background: linear-gradient(
+    120deg,
+    rgb(var(--cc-primary-rgb, 16 185 129) / 0.14),
+    rgb(var(--cc-secondary-rgb, 34 197 94) / 0.10)
+  );
+  color: rgb(255 255 255 / 0.86);
+}
+
+.learn-link {
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.18);
+  background: var(--surface-link);
+  color: rgb(255 255 255 / 0.82);
+  transition: border-color 180ms ease, background 180ms ease, transform 180ms ease;
+}
+
+.learn-link:hover {
+  border-color: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.40);
+  background: var(--surface-link-hover);
+  transform: translate3d(0, -1px, 0);
+}
+
+.learn-module-card {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.16);
+  background: linear-gradient(180deg, rgb(26 29 35 / 0.78) 0%, rgb(18 21 29 / 0.62) 100%);
+  box-shadow: 0 18px 40px rgb(0 0 0 / 0.35);
+  transition: transform 220ms ease, border-color 220ms ease, filter 220ms ease;
+}
+
+.learn-module-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  background:
+    radial-gradient(420px 220px at 18% 26%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.16), transparent 60%),
+    radial-gradient(460px 240px at 86% 22%, rgb(var(--cc-secondary-rgb, 34 197 94) / 0.12), transparent 62%);
+}
+
+.learn-module-card:hover {
+  transform: translate3d(0, -3px, 0);
+  border-color: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.40);
+  filter: saturate(1.1) contrast(1.03);
+}
+
+.learn-module-card:hover::before {
+  opacity: 1;
+}
+
+.learn-module-banner {
+  background:
+    linear-gradient(
+      120deg,
+      rgb(var(--cc-primary-rgb, 16 185 129) / 0.24),
+      rgb(var(--cc-secondary-rgb, 34 197 94) / 0.16)
+    );
+}
+
+.learn-badge {
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.22);
+  background: rgb(var(--cc-primary-rgb, 16 185 129) / 0.10);
+  color: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.92);
+}
+
+.learn-primary-button {
+  background: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.92);
+  color: var(--ink-on-accent);
+  transition: transform 180ms ease, filter 180ms ease, background 180ms ease;
+}
+
+.learn-primary-button:hover {
+  background: rgb(var(--cc-secondary-ink-rgb, 34 197 94) / 0.90);
+  transform: translate3d(0, -1px, 0);
+  filter: saturate(1.08);
+}
+
+.learn-lesson-card {
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.14);
+  background: linear-gradient(180deg, rgb(36 41 51 / 0.76) 0%, rgb(24 28 36 / 0.62) 100%);
+  transition: border-color 180ms ease, transform 180ms ease;
+}
+
+.learn-lesson-card:hover {
+  border-color: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.38);
+  transform: translate3d(0, -1px, 0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .learn-epic-bg::before {
+    animation: none;
+  }
+  .learn-module-card,
+  .learn-module-card:hover,
+  .learn-link,
+  .learn-link:hover {
+    transition: none;
+    transform: none;
+    filter: none;
+  }
+  .learn-module-card:hover::before {
+    animation: none;
+  }
+}
+
+/* Learn: CTAs (no animations; simple hover only) */
+
+.learn-openlessons {
+  position: relative;
+  isolation: isolate;
+  background: linear-gradient(
+    90deg,
+    rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.95),
+    rgb(var(--cc-secondary-ink-rgb, 34 197 94) / 0.92),
+    rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.92)
+  );
+  box-shadow:
+    0 14px 30px rgb(0 0 0 / 0.35),
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 18px 46px rgb(var(--cc-primary-rgb, 16 185 129) / 0.18);
+  transition: transform 160ms ease, filter 160ms ease, box-shadow 160ms ease;
+}
+
+.learn-openlessons::before,
+.learn-openlessons::after {
+  display: none;
+}
+
+.learn-openlessons:hover,
+.learn-openlessons:focus-visible {
+  transform: translate3d(0, -1px, 0);
+  filter: saturate(1.06) contrast(1.02);
+  box-shadow:
+    0 18px 40px rgb(0 0 0 / 0.42),
+    0 0 0 1px rgb(255 255 255 / 0.08),
+    0 22px 55px rgb(var(--cc-primary-rgb, 16 185 129) / 0.20);
+}
+
+.learn-openlessons:active {
+  transform: translate3d(0, 1px, 0) scale(0.99);
+}
+
+.learn-backchat-fab {
+  position: fixed;
+  right: 16px;
+  bottom: 16px;
+  z-index: 70;
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  padding: 18px 22px;
+  border-radius: 9999px;
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.32);
+  text-decoration: none;
+  color: rgb(10 15 29);
+  background: linear-gradient(
+    90deg,
+    rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.96),
+    rgb(var(--cc-secondary-ink-rgb, 34 197 94) / 0.92)
+  );
+  box-shadow:
+    0 26px 60px rgb(0 0 0 / 0.50),
+    0 0 0 1px rgb(255 255 255 / 0.06),
+    0 20px 60px rgb(var(--cc-primary-rgb, 16 185 129) / 0.22);
+  will-change: transform, filter;
+}
+
+.learn-backchat-fab__icon {
+  display: grid;
+  place-items: center;
+  height: 50px;
+  width: 50px;
+  border-radius: 9999px;
+  background: rgb(0 0 0 / 0.18);
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.14);
+}
+
+.learn-backchat-fab__icon svg {
+  height: 24px;
+  width: 24px;
+}
+
+.learn-backchat-fab__text {
+  display: block;
+  line-height: 1.05;
+}
+
+.learn-backchat-fab__kicker {
+  display: block;
+  font-size: 11px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  opacity: 0.75;
+}
+
+.learn-backchat-fab__title {
+  display: block;
+  font-size: 17px;
+  font-weight: 950;
+  letter-spacing: 0.01em;
+}
+
+.learn-backchat-fab::after {
+  display: none;
+}
+
+.learn-backchat-fab:hover,
+.learn-backchat-fab:focus-visible {
+  transform: translate3d(0, -2px, 0);
+  filter: saturate(1.18) contrast(1.05);
+}
+
+.learn-backchat-fab:hover::after,
+.learn-backchat-fab:focus-visible::after {
+  opacity: 0;
+}
+
+@media (min-width: 640px) {
+  .learn-backchat-fab {
+    right: 22px;
+    bottom: 22px;
+    padding: 20px 26px;
+  }
+  .learn-backchat-fab__title {
+    font-size: 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  /* No learn animations are used; keep this block for safety */
+}
+
+/* Fullscreen course chat: right-aside Home CTA */
+@keyframes cc-cta-sweep {
+  0% {
+    background-position: -120% 50%;
+    opacity: 0;
+  }
+  15% {
+    opacity: 1;
+  }
+  100% {
+    background-position: 120% 50%;
+    opacity: 0;
+  }
+}
+
+.course-chat-topbar-logo {
+  height: 38px;
+  width: 38px;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  background: rgb(0 0 0 / 0.22);
+  object-fit: cover;
+  box-shadow:
+    0 14px 26px rgb(0 0 0 / 0.45),
+    inset 0 0 0 1px rgb(255 255 255 / 0.05);
+}
+
+.course-chat-home-artwrap {
+  position: relative;
+  isolation: isolate;
+}
+
+.course-chat-home-art {
+  position: absolute;
+  inset: -18px -16px -26px -16px;
+  z-index: 0;
+  pointer-events: none;
+  border-radius: 22px;
+  opacity: 0.22;
+  background-size: 180% 180%, 180% 180%, cover;
+  background-position: 18% 30%, 86% 24%, center 35%;
+  background-repeat: no-repeat;
+  filter: saturate(1.25) contrast(1.08);
+  mix-blend-mode: screen;
+  mask-image: linear-gradient(to bottom, transparent 0%, rgb(0 0 0) 55%, rgb(0 0 0) 100%);
+}
+
+.course-chat-home-artwrap .course-chat-home-cta {
+  position: relative;
+  z-index: 1;
+}
+
+.course-chat-home-cta {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 14px;
+  border-radius: 16px;
+  border: 1px solid rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.26);
+  color: rgb(255 255 255 / 0.92);
+  text-decoration: none;
+  background:
+    radial-gradient(420px 180px at 18% 30%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.18), transparent 60%),
+    radial-gradient(420px 180px at 85% 22%, rgb(var(--cc-secondary-rgb, 34 197 94) / 0.14), transparent 62%),
+    linear-gradient(180deg, var(--surface-cta-top) 0%, var(--surface-cta-bot) 100%);
+  box-shadow:
+    0 18px 38px rgb(0 0 0 / 0.38),
+    inset 0 0 0 1px rgb(255 255 255 / 0.04);
+  transition: transform 220ms ease, border-color 220ms ease, filter 220ms ease;
+}
+
+.course-chat-home-cta::before {
+  content: "";
+  position: absolute;
+  inset: -14px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 220ms ease;
+  filter: blur(18px);
+  background:
+    radial-gradient(60% 60% at 18% 20%, rgb(var(--cc-primary-rgb, 16 185 129) / 0.26), transparent 62%),
+    radial-gradient(60% 60% at 88% 18%, rgb(var(--cc-secondary-rgb, 34 197 94) / 0.20), transparent 64%);
+}
+
+.course-chat-home-cta::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  pointer-events: none;
+  opacity: 0;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.10) 35%,
+    rgb(var(--cc-secondary-ink-rgb, 34 197 94) / 0.09) 55%,
+    transparent 100%
+  );
+  background-size: 240% 100%;
+}
+
+.course-chat-home-cta:hover,
+.course-chat-home-cta:focus-visible {
+  transform: translate3d(0, -2px, 0);
+  border-color: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.55);
+  filter: saturate(1.15) contrast(1.04);
+}
+
+.course-chat-home-cta:hover::before,
+.course-chat-home-cta:focus-visible::before {
+  opacity: 1;
+}
+
+.course-chat-home-cta:hover::after,
+.course-chat-home-cta:focus-visible::after {
+  opacity: 1;
+  animation: cc-cta-sweep 1.75s linear infinite;
+}
+
+.course-chat-home-cta__icon {
+  display: grid;
+  place-items: center;
+  height: 44px;
+  width: 44px;
+  border-radius: 14px;
+  background: rgb(var(--cc-primary-rgb, 16 185 129) / 0.22);
+  color: rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.95);
+  box-shadow:
+    0 0 0 1px rgb(var(--cc-primary-ink-rgb, 16 185 129) / 0.18),
+    0 16px 30px rgb(var(--cc-primary-rgb, 16 185 129) / 0.18);
+}
+
+.course-chat-home-cta__icon svg {
+  height: 22px;
+  width: 22px;
+}
+
+.course-chat-home-cta__kicker {
+  display: block;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.62);
+}
+
+.course-chat-home-cta__title {
+  display: block;
+  font-size: 15px;
+  font-weight: 900;
+  letter-spacing: 0.02em;
+}
+
+.course-chat-home-cta__chev {
+  margin-left: auto;
+  display: grid;
+  place-items: center;
+  height: 34px;
+  width: 34px;
+  border-radius: 12px;
+  border: 1px solid rgb(255 255 255 / 0.10);
+  background: rgb(0 0 0 / 0.16);
+  color: rgb(255 255 255 / 0.78);
+}
+
+.course-chat-home-cta__chev svg {
+  height: 18px;
+  width: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .course-chat-home-cta,
+  .course-chat-home-cta:hover,
+  .course-chat-home-cta:focus-visible {
+    transition: none;
+    transform: none;
+    filter: none;
+  }
+  .course-chat-home-cta:hover::after,
+  .course-chat-home-cta:focus-visible::after {
+    animation: none;
+  }
+}

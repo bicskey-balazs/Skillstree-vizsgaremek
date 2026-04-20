@@ -1,0 +1,87 @@
+@TOKEN = 5|xnBrlG1lX608WIoehyVR9QMRRYGLQvv1hE4uSobR18cca216
+
+POST http://skillstree-vizsgaremek-backend.jcloud.jedlik.cloud/api/register
+Content-Type: application/json
+Accept: application/json
+
+{
+    "name": "user",
+    "email": "5u@s.er",
+    "password": "user",
+    "isadmin": false,
+    "coursecreatenumber": 12
+}
+
+#############################################
+
+GET http://skillstree-vizsgaremek-backend.jcloud.jedlik.cloud/docs/api.json
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 1|v21pcjwlWFGY2uQH987N7Cl7edJkBfMVoFwXgvOs2d59696a
+
+#############################################
+
+POST http://skillstree-vizsgaremek-backend.jcloud.jedlik.cloud/api/login
+Content-Type: application/json
+Accept: application/json
+
+{
+    "email": "f@d.jjjhhhh",
+    "password": "NagyonTitkos"
+}
+
+###############################################
+
+POST http://127.0.0.1:9998/api/logout
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 2|bdkwo6uYp8RtscQ8DQkrro34BIkVyCHRsHN8N7Bw95f
+
+########################################
+
+GET http://skillstree-vizsgaremek-backend.jcloud.jedlik.cloud/api/user_course_profiles
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer 6|ZrNWDnTv0Aqm4cmeyMwvYDU41VbXN5coEd3rFosn0b717c71
+
+#############################################
+
+POST http://skillstree-vizsgaremek-backend.jcloud.jedlik.cloud/api/lessons
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+{
+    "id": 1,
+    "index": 913930,
+    "subcourse_id": 5,
+    "name": "LESSON1",
+    "description": "DESC1",
+    "xp": 5678
+}
+
+#######################
+
+GET http://skillstree-vizsgaremek-backend.jcloud.jedlik.cloud/api/lessons/1
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+#############################
+
+
+DELETE http://skillstree-vizsgaremek-backend.jcloud.jedlik.cloud/api/user_course_profiles/22/17
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+
+############################x
+
+
+GET http://skillstree-vizsgaremek-backend.jcloud.jedlik.cloud/api/lessons/12/lesson_resources
+Content-Type: application/json
+Accept: application/json
+Authorization: Bearer {{TOKEN}}
+
+######################################

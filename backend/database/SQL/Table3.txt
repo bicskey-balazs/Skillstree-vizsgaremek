@@ -1,0 +1,315 @@
+Table users {
+  id integer [primary key]
+  profile_picture varchar
+  hashed_password varchar
+  email varchar
+  username varchar
+  created_at timestamp
+  isadmin bool
+  coursecreatenumber integer
+
+  indexes {
+    email [unique] // For fast login
+    username // For searching users
+  }
+}
+
+Table courses {
+  id integer [primary key]
+  category_id integer
+  owner_id integer // user_id
+  course_name varchar
+  created_at datetime
+  updated_at datetime
+  primary_color varchar
+  secondary_color varchar
+  descripion varchar
+  preview_video_url varchar
+  course_logo varchar
+  banner_img varchar
+  max_level integer // Összes lesson elvégzésével, minden szint *1.25 több xp req
+  design_img varchar
+  side_img varchar
+
+  price double // +free
+  pay_interval varchar // weekly, monthly, onetime
+  membercount integer // a gyors filtereléshez
+
+  indexes {
+    owner_id // To quickly find courses by a specific creator
+  }
+}
+Table categories {
+  id integer [primary key]
+  name varchar
+}
+
+Table subscriptions {
+  id integer [primary key]
+  transaction_id integer
+  user_id integer
+  duration integer // days, ha onetimepayment -1 és expire és start date ugyanaz
+  created_date date
+  expiry_date date
+  type varchar 
+  course_id integer //null ha creator
+  available_course_to_create_number integer // létrehozható kurzusok száma null, ha kurzus előfizetés
+}
+
+Table text_channels {
+  id integer [primary key]
+  course_id integer
+  unlock_lesson_id integer // lehet null
+  channel_name varchar
+  restrictions varchar // média típusok
+  write_permission varchar // admin- ha aadmin írhat csak, all, ha mindenki
+}
+
+Table ct_progressions {
+  id integer [primary key]
+  user_course_profile_id integer
+  lesson_id integer
+  isfinished bool
+
+  indexes {
+    (user_course_profile_id, lesson_id) [unique] // Fast progress lookup
+  }
+}
+
+Table achievements {
+  id integer [primary key]
+  user_course_profile_id integer
+  achievement_type_id integer
+  name_color varchar
+  name_icon_url varchar
+  
+} 
+Table achievement_types{
+  id integer [primary key]
+  type varchar // megadott típusok, pl: küldött üzenetszám, teljesített leckék...stb
+  value integer // típushoz tartozó érték
+}
+
+// Completed minimalistically
+Table transactions {
+  id integer [primary key]
+  user_id integer
+  amount decimal(10, 2) // Added
+  currency varchar // Added (e.g. 'USD', 'HUF')
+  status varchar // Added (e.g. 'pending', 'paid')
+  created_at timestamp // Added
+}
+
+Table subcourses {
+  id integer [primary key]
+  unlock_lesson_id integer // lehet null
+  index integer
+  course_id integer
+  image_url varchar
+  name varchar
+}
+
+Table direct_chat {
+  id integer [primary key]
+  sender_id integer // user_id
+  reciever integer // user_id
+
+  indexes {
+    (sender_id, reciever) [unique] // Ensures only one chat thread per pair
+  }
+}
+
+Table messages {
+  id integer [primary key]
+  textcontent varchar
+  sender_id integer // user_id
+  direct_chat_id  integer // lehet null
+  text_channel_id  integer // lehet null
+
+  indexes {
+    direct_chat_id // Critical for chat performance
+    text_channel_id // Critical for channel performance
+  }
+}
+
+Table message_attachments {
+  id integer [primary key]
+  message_id integer
+  type varchar
+  url varchar
+}
+
+Table emojis {
+  id integer [primary key]
+  course_id integer
+  url varchar
+}
+
+Table feeds {
+  id integer [primary key]
+  course_id integer
+  unlock_lesson_id integer // lehet null
+  name varchar
+  write_permission varchar // admin- ha aadmin írhat csak, all, ha mindenki
+}
+
+Table posts {
+  id integer [primary key]
+  sender_id integer // user_course_profile_id
+  feed_id integer
+  text_content varchar
+  content_type varchar
+  content_url varchar
+
+  indexes {
+    feed_id // To load feed posts quickly
+  }
+}
+
+Table lessons {
+  id integer [primary key]
+  index integer
+  subcourse_id integer
+  name varchar
+  description varchar
+  xp integer
+}
+
+Table video_lessons {
+  id integer [primary key]
+  lesson_id integer
+  video_url varchar
+}
+
+Table lesson_resources {
+  id integer [primary key]
+  lesson_id integer
+  format_type varchar
+  resource_url varchar
+}
+
+Table course_resources {
+  id integer [primary key]
+  course_id integer
+  format_type varchar
+  resource_url varchar
+}
+
+Table video_course_elements {
+  id integer [primary key]
+  user_course_profile_id integer
+  video_lesson_id integer
+  resume_point time
+}
+
+Table quizes {
+  id integer [primary key]
+  lesson_id integer
+  name varchar
+  pass_score integer
+}
+
+Table ct_quiz_attempts {
+  id integer [primary key]
+  quiz_id integer
+  user_course_profile_id integer
+  max_questions integer // minden kérdés 1 pt
+  correct_questions integer
+}
+
+Table multichoice_questions {
+  id integer [primary key]
+  question varchar
+  correct_answer varchar
+  quiz_id integer
+  explanation varchar
+}
+
+Table multichoice_options {
+  id integer [primary key]
+  multichoice_question_id integer
+  option_string varchar
+}
+
+Table input_questions {
+  id integer [primary key]
+  question varchar
+  quiz_id integer
+  correct_answer varchar
+  explanation varchar
+}
+
+Table user_course_profiles {
+  id integer    [primary key]
+  user_id integer 
+  course_id integer
+  nickname varchar
+  created_at timestamp
+  
+  indexes {
+    (user_id, course_id) [unique] // User can only join a course once
+  }
+}
+
+
+// ---------------------------------------------------------
+// KAPCSOLATOK (REFERENCES)
+// ---------------------------------------------------------
+
+// Users & Courses
+Ref: courses.owner_id > users.id
+Ref: user_course_profiles.user_id > users.id
+Ref: user_course_profiles.course_id > courses.id
+Ref: categories.id < courses.category_id
+// Subscriptions & Transactions
+Ref: subscriptions.user_id > users.id
+Ref: subscriptions.course_id > courses.id
+Ref: subscriptions.transaction_id - transactions.id
+Ref: transactions.user_id > users.id
+
+// Structure (Subcourses, Lessons, etc.)
+Ref: subcourses.course_id > courses.id
+Ref: subcourses.unlock_lesson_id > lessons.id
+Ref: lessons.subcourse_id > subcourses.id
+Ref: text_channels.unlock_lesson_id > lessons.id
+
+// Resources & Content
+Ref: lesson_resources.lesson_id > lessons.id
+Ref: course_resources.course_id > courses.id
+Ref: video_lessons.lesson_id - lessons.id
+Ref: emojis.course_id > courses.id
+
+// Social & Chat
+Ref: direct_chat.sender_id > users.id
+Ref: direct_chat.reciever > users.id
+Ref: messages.sender_id > users.id
+Ref: messages.direct_chat_id > direct_chat.id
+Ref: messages.text_channel_id > text_channels.id
+Ref: message_attachments.message_id > messages.id
+Ref: text_channels.course_id > courses.id
+
+// Feeds & Posts
+Ref: feeds.course_id > courses.id
+Ref: feeds.unlock_lesson_id > lessons.id
+Ref: posts.feed_id > feeds.id
+Ref: posts.sender_id > user_course_profiles.id
+
+// Progress & Gamification
+Ref: ct_progressions.user_course_profile_id > user_course_profiles.id
+Ref: ct_progressions.lesson_id > lessons.id
+Ref: video_course_elements.user_course_profile_id > user_course_profiles.id
+Ref: video_course_elements.video_lesson_id > video_lessons.id
+Ref: achievements.user_course_profile_id > user_course_profiles.id
+Ref: achievement_types.id < achievements.achievement_type_id
+
+// Quizzes
+Ref: quizes.lesson_id > lessons.id
+Ref: ct_quiz_attempts.quiz_id > quizes.id
+Ref: ct_quiz_attempts.user_course_profile_id > user_course_profiles.id
+Ref: multichoice_questions.quiz_id > quizes.id
+Ref: multichoice_options.multichoice_question_id > multichoice_questions.id
+Ref: input_questions.quiz_id > quizes.id
+
+
+
+https://dbdiagram.io/d/698ce07fbd82f5fce270723f

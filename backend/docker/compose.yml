@@ -1,0 +1,27 @@
+services:
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    ports:
+      - "9998:80"
+    depends_on:
+      - db
+    environment:
+      APP_ENV: local
+      DB_CONNECTION: pgsql
+      DB_HOST: db
+      DB_PORT: 5432
+      DB_DATABASE: skillstree
+      DB_PASSWORD: postgres
+      FACTORY_ITEM_DB: 4
+
+  db:
+    image: postgres:18
+    restart: always
+    environment:
+      POSTGRES_DB: skillstree
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+    ports:
+      - "5432:5432"

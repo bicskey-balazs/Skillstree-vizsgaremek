@@ -1,0 +1,208 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: vizsgaremek-skillstree-app
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: vizsgaremek-skillstree-app
+  template:
+    metadata:
+      labels:
+        app: vizsgaremek-skillstree-app
+    spec:
+      imagePullSecrets:
+        - name: ghcr-pull-secret 
+        
+      # --- Init Container for Database Migrations ---
+      # command: ["php", "artisan", "migrate:fresh", "--seed", "--force"]
+      initContainers:
+        - name: run-migrations
+          image: ghcr.io/borbely-dominik-peter/vizsgaremek-skillstree-app:latest
+          imagePullPolicy: Always
+          command: ["/bin/sh", "-c"]
+          args:
+            - |
+              export FACTORY_ITEM_DB=4;
+              php artisan config:clear;
+              php artisan package:discover --ansi; 
+              php artisan migrate:fresh --seed --force
+          env:
+            - name: FACTORY_ITEM_DB
+              value: "4"
+            - name: APP_ENV
+              value: local
+            - name: DB_CONNECTION
+              value: pgsql
+            - name: DB_HOST
+              value: vizsgaremek-skillstree-db
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_DATABASE
+              value: skillstree
+            - name: DB_USERNAME
+              value: postgres
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-skillstree-secrets
+                  key: DB_PASSWORD
+            
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-aws-secrets
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-aws-secrets
+                  key: AWS_SECRET_ACCESS_KEY
+            - name: AWS_DEFAULT_REGION
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-aws-secrets
+                  key: AWS_DEFAULT_REGION
+            - name: AWS_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-aws-secrets
+                  key: AWS_BUCKET
+            - name: R2_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-cloudflare-secrets
+                  key: R2_ACCESS_KEY_ID
+            - name: R2_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-cloudflare-secrets
+                  key: R2_SECRET_ACCESS_KEY
+            - name: R2_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-cloudflare-secrets
+                  key: R2_BUCKET
+            - name: R2_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-cloudflare-secrets
+                  key: R2_ENDPOINT
+            - name: R2_URL
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-cloudflare-secrets
+                  key: R2_URL
+
+      # --- Main Laravel Application Container ---
+      containers:
+        - name: laravel-app
+          image: ghcr.io/borbely-dominik-peter/vizsgaremek-skillstree-app:latest
+          imagePullPolicy: Always
+          ports:
+            - containerPort: 80
+          env:
+            - name: APP_ENV
+              value: production
+            - name: APP_DEBUG
+              value: "false"
+            - name: APP_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-skillstree-secrets
+                  key: APP_KEY
+            - name: DB_CONNECTION
+              value: pgsql
+            - name: DB_HOST
+              value: vizsgaremek-skillstree-db
+            - name: DB_PORT
+              value: "5432"
+            - name: DB_DATABASE
+              value: skillstree
+            - name: DB_USERNAME
+              value: postgres
+            - name: DB_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-skillstree-secrets
+                  key: DB_PASSWORD
+            
+            - name: AWS_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-aws-secrets
+                  key: AWS_ACCESS_KEY_ID
+            - name: AWS_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-aws-secrets
+                  key: AWS_SECRET_ACCESS_KEY
+            - name: AWS_DEFAULT_REGION
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-aws-secrets
+                  key: AWS_DEFAULT_REGION
+            - name: AWS_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-aws-secrets
+                  key: AWS_BUCKET
+            - name: R2_ACCESS_KEY_ID
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-cloudflare-secrets
+                  key: R2_ACCESS_KEY_ID
+            - name: R2_SECRET_ACCESS_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-cloudflare-secrets
+                  key: R2_SECRET_ACCESS_KEY
+            - name: R2_BUCKET
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-cloudflare-secrets
+                  key: R2_BUCKET
+            - name: R2_ENDPOINT
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-cloudflare-secrets
+                  key: R2_ENDPOINT
+            - name: R2_URL
+              valueFrom:
+                secretKeyRef:
+                  name: vizsgaremek-cloudflare-secrets
+                  key: R2_URL
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: vizsgaremek-skillstree-app-svc
+spec:
+  type: ClusterIP
+  selector:
+    app: vizsgaremek-skillstree-app
+  ports:
+    - protocol: TCP
+      port: 80
+      targetPort: 80
+---
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: nginx-test-ingress
+
+spec:
+  ingressClassName: nginx
+
+  rules:
+    - host: skillstree-vizsgaremek-backend.jcloud.jedlik.cloud
+      http:
+        paths:
+          - path: /
+            pathType: Prefix
+            backend:
+              service:
+                name: vizsgaremek-skillstree-app-svc
+                port:
+                  number: 80
